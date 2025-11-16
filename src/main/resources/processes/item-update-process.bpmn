@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://example.com/flowable">
+
+    <process id="itemUpdateProcess" name="Item Update Process" isExecutable="true">
+
+        <!-- Start when user1 posts the item -->
+        <startEvent id="startEvent" name="Item Created" />
+
+        <!-- User task assigned to user2 -->
+        <userTask id="updateItemTask"
+                  name="Update Item"
+                  flowable:assignee="user2">
+            <!-- Optional: you can add form properties or such later -->
+        </userTask>
+
+        <!-- End after user2 has updated the item -->
+        <endEvent id="endEvent" name="Done" />
+
+        <!-- Flows -->
+        <sequenceFlow id="flow_start_to_update"
+                      sourceRef="startEvent"
+                      targetRef="updateItemTask" />
+
+        <sequenceFlow id="flow_update_to_end"
+                      sourceRef="updateItemTask"
+                      targetRef="endEvent" />
+    </process>
+</definitions>
