@@ -1,0 +1,65 @@
+-- create a customer
+curl -Uri "http://localhost:8080/api/customers" `
+     -Method POST `
+     -Headers @{
+        "Content-Type" = "application/json"
+        "X-User-Id" = "karl"
+     } `
+     -Body "{`"name`":`"Test Customer`",`"email`":`"test@example.com`",`"creditLimit`":10000}"
+
+
+--- update existing customer credit limit
+curl -Uri "http://localhost:8080/api/customers/1/limit-request" `
+     -Method POST `
+     -Headers @{
+        "Content-Type" = "application/json"
+        "X-User-Id" = "requestor1"
+     } `
+     -Body "{`"newLimit`":30000,`"expectedVersion`":0}"
+
+
+-- all claimed tasks of workflow "approvalProcess"
+curl -Uri "http://localhost:8080/api/approvals/pending" `
+     -Method GET `
+     -Headers @{
+        "X-User-Id" = "approver1"
+     }
+	 
+
+-- all claimed tasks of workflow "createCustomerApprovalProcess"
+curl -Uri "http://localhost:8080/api/approvals/pending-create-customer" `
+     -Method GET `
+     -Headers @{
+        "X-User-Id" = "approver1"
+     }
+
+
+
+
+
+curl -Uri "http://localhost:8080/api/approvals/b80e3a34-cc77-11f0-ab70-98fa9b905fe0/approve" `
+     -Method POST `
+     -Headers @{
+        "X-User-Id" = "approver1"
+     }
+
+
+curl -Uri "http://localhost:8080/api/approvals/4245d568-cc78-11f0-ab70-98fa9b905fe0/reject" `
+     -Method POST `
+     -Headers @{
+        "X-User-Id" = "approver1"
+     }
+
+
+curl -Uri "http://localhost:8080/api/approvals/pending-detailed"
+
+-- create all tasks of certain workflow
+curl -Uri "http://localhost:8080/api/approvals/pending-detailed-create-customer"
+
+claim tasks
+
+curl -Uri "http://localhost:8080/api/approvals/4245d568-cc78-11f0-ab70-98fa9b905fe0/claim" `
+     -Method POST `
+     -Headers @{ "X-User-Id" = "approver1" }
+	 
+	 

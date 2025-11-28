@@ -2,6 +2,7 @@ package org.example.sbwf2.cmd;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.example.sbwf2.cmd.cc.CreateCustomerCommand;
 import org.flowable.engine.RuntimeService;
 import org.springframework.stereotype.Service;
 
@@ -48,6 +49,36 @@ public class OperationRequestService {
 
         runtimeService.startProcessInstanceByKey(
                 "approvalProcess",
+                op.getId().toString(),
+                vars
+        );
+
+        return op;
+    }
+
+
+    public PendingOperation requestCreateCustomer(CreateCustomerCommand cmd,
+                                                  String requesterId) {
+        String json = toJson(cmd);
+
+        // Validate command payload before saving
+//        validator.validate(cmd.getType(), json);
+
+        PendingOperation op = new PendingOperation();
+        op.setCommandType(cmd.getType());
+        op.setCommandPayload(json);
+        op.setStatus("PENDING");
+        op.setRequestedBy(requesterId);
+        op.setCreatedAt(Instant.now());
+        repo.save(op);
+
+        Map<String, Object> vars = new HashMap<>();
+        vars.put("pendingOperationId", op.getId());
+        vars.put("requesterId", requesterId);
+        vars.put("commandType", cmd.getType());
+
+        runtimeService.startProcessInstanceByKey(
+                "createCustomerApprovalProcess",
                 op.getId().toString(),
                 vars
         );

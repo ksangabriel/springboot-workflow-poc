@@ -1,6 +1,7 @@
 package org.example.sbwf2.cmd;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.example.sbwf2.cmd.cc.CreateCustomerCommand;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -40,6 +41,7 @@ public class OperationCommandExecutor {
     private Class<? extends OperationCommand> resolveCommandClass(String commandType) {
         return switch (commandType) {
             case "UPDATE_CUSTOMER_LIMIT" -> UpdateCustomerLimitCommand.class;
+            case "CREATE_CUSTOMER" -> CreateCustomerCommand.class;
             default -> throw new IllegalArgumentException("Unknown command type " + commandType);
         };
     }

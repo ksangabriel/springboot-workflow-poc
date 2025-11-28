@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://example.com/approval">
+
+    <process id="createCustomerApprovalProcess" name="Approval Process" isExecutable="true">
+
+        <startEvent id="startEvent" name="Start" />
+
+        <!-- User task for approver -->
+        <userTask id="reviewTask"
+                  name="Review Pending Operation"
+                  flowable:candidateGroup="APPROVERS" >
+            <!-- you can add form properties here if you want -->
+        </userTask>
+
+        <!-- Gateway for decision -->
+        <exclusiveGateway id="decisionGateway" name="Approved?" />
+
+        <!-- Service task: execute operation -->
+        <serviceTask id="executeOperation"
+                     name="Execute Operation"
+                     flowable:delegateExpression="${createCustomerOperationDelegate}" />
+
+        <!-- Service task: mark rejected -->
+        <serviceTask id="rejectOperation"
+                     name="Reject Operation"
+                     flowable:delegateExpression="${rejectCreateCustomerOperationDelegate}" />
+
+        <endEvent id="endEvent" name="End" />
+
+        <!-- Flows -->
+        <sequenceFlow id="flow_start_to_review" sourceRef="startEvent" targetRef="reviewTask" />
+
+        <sequenceFlow id="flow_review_to_decision" sourceRef="reviewTask" targetRef="decisionGateway" />
+
+        <!-- If approved == true -->
+        <sequenceFlow id="flow_decision_to_execute"
+                      sourceRef="decisionGateway"
+                      targetRef="executeOperation">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved == true}]]></conditionExpression>
+        </sequenceFlow>
+
+        <!-- else rejected -->
+        <sequenceFlow id="flow_decision_to_reject"
+                      sourceRef="decisionGateway"
+                      targetRef="rejectOperation">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved != true}]]></conditionExpression>
+        </sequenceFlow>
+
+        <sequenceFlow id="flow_execute_to_end" sourceRef="executeOperation" targetRef="endEvent" />
+        <sequenceFlow id="flow_reject_to_end" sourceRef="rejectOperation" targetRef="endEvent" />
+
+    </process>
+</definitions>

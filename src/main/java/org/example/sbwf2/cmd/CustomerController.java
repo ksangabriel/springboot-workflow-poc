@@ -1,6 +1,7 @@
 package org.example.sbwf2.cmd;
 
 
+import org.example.sbwf2.cmd.cc.CreateCustomerCommand;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,14 +20,24 @@ public class CustomerController {
     // --- 1) Create new customer (no approval) ---
 
     @PostMapping
-    public Customer createCustomer(@RequestBody CreateCustomerRequest request,
+    public PendingOperation createCustomer(@RequestBody CreateCustomerRequest request,
                                    @RequestHeader("X-User-Id") String userId) {
+
+
+        CreateCustomerCommand cmd = new CreateCustomerCommand();
         // you can log/audit userId as "created by" if you want
-        return customerService.createCustomer(
-                request.name(),
-                request.email(),
-                request.creditLimit()
-        );
+//        return customerService.createCustomer(
+//                request.name(),
+//                request.email(),
+//                request.creditLimit()
+//        );
+
+        cmd.setCustomerName(request.name);
+        cmd.setEmail(request.email);
+        cmd.setCreditLimit(request.creditLimit);
+
+        return operationRequestService.requestCreateCustomer(cmd, userId);
+
     }
 
     // DTO for create customer

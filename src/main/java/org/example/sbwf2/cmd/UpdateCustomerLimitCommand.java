@@ -9,7 +9,7 @@ public class UpdateCustomerLimitCommand implements OperationCommand {
 
     @Override
     public String getType() {
-        return "UPDATE_CUSTOMER_LIMIT";
+        return "c";
     }
 
     public Long getCustomerId() { return customerId; }
